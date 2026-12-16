@@ -235,18 +235,17 @@ wheels = [
 
 [[package]]
 name = "devservices"
-version = "1.4.2"
+version = "1.6.1"
 source = { registry = "https://sfw.security.sentry.io/pypi/simple" }
 dependencies = [
     { name = "packaging" },
     { name = "pyyaml" },
-    { name = "sentry-devenv" },
     { name = "sentry-sdk" },
     { name = "supervisor" },
 ]
-sdist = { url = "https://sfw.security.sentry.io/pypi/packages/ac/af/9275097a68514adc4d962f5eb0eb10eedb36814186dbc585dfc8595b03d1/devservices-1.4.2.tar.gz", hash = "sha256:1e47fd98f460013e2d754b90123165698ff8cd1f63c8661dd007443605f62eb1", size = 96531, upload-time = "2026-06-22T10:58:01.002Z" }
+sdist = { url = "https://sfw.security.sentry.io/pypi/packages/4c/45/0134d67607ed05195c270df90973aa674a5c7349a5dc78e80cc6f77e4bda/devservices-1.6.1.tar.gz", hash = "sha256:9fce8065e7c8e117893c7645969541291b65fccd539dd1560cabcc1cb62e8441", size = 126219, upload-time = "2026-12-16T18:34:51.618Z" }
 wheels = [
-    { url = "https://sfw.security.sentry.io/pypi/packages/91/82/e9217643394743956f6f730e9685f4cc90788939a07ecf8d68c4b8c58f6e/devservices-1.4.2-py3-none-any.whl", hash = "sha256:505088e43ad81d4a89f874b96b8129858ae6ae4c53d5bda1d232ffa1213adbdf", size = 124530, upload-time = "2026-06-22T10:57:59.88Z" },
+    { url = "https://sfw.security.sentry.io/pypi/packages/29/b6/818c63ce7f7699c91848105931c8e6f09c9964e91c76f5ffe0af0466474b/devservices-1.6.1-py3-none-any.whl", hash = "sha256:990804de305ba93f2bc054d29c74caa90895863ee5ba1ff8223b28d063963158", size = 155633, upload-time = "2026-12-16T18:34:50.537Z" },
 ]
 
 [[package]]
@@ -1120,19 +1119,6 @@ wheels = [
 ]
 
 [[package]]
-name = "sentry-devenv"
-version = "1.28.0"
-source = { registry = "https://sfw.security.sentry.io/pypi/simple" }
-dependencies = [
-    { name = "sentry-sdk" },
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://sfw.security.sentry.io/pypi/packages/f9/8d/04c8feef94887db606f6ea4e7cc13e632f5148ddeded83ab05d7b353d6d8/sentry_devenv-1.28.0.tar.gz", hash = "sha256:c8543b6d427423618e3a599047ad6c19dce43a4f451cbbe4a97829dab76a995a", size = 48574, upload-time = "2026-02-13T01:34:57.196Z" }
-wheels = [
-    { url = "https://sfw.security.sentry.io/pypi/packages/cf/dd/efcbce305916a9e36f0dd4610007affb4f269b3fd994ae59e97d557eec25/sentry_devenv-1.28.0-py3-none-any.whl", hash = "sha256:304b603c561c4a0a206c7d1346aebf8ec44e6175f44ecce0b9c1a5848fb3f7ca", size = 68491, upload-time = "2026-02-13T01:34:55.714Z" },
-]
-
-[[package]]
 name = "sentry-kafka-schemas"
 version = "2.2.0"
 source = { registry = "https://sfw.security.sentry.io/pypi/simple" }
@@ -1165,15 +1151,15 @@ wheels = [
 
 [[package]]
 name = "sentry-sdk"
-version = "2.63.0"
+version = "3.1.0"
 source = { registry = "https://sfw.security.sentry.io/pypi/simple" }
 dependencies = [
     { name = "certifi" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://sfw.security.sentry.io/pypi/packages/ba/c8/b3c970a5b186722d276cd40a05b3254e03bccc0208560aff20f612e018e8/sentry_sdk-2.63.0.tar.gz", hash = "sha256:2a1502bf864769275dbc8c2c9fc7a0f7f5e18358180b615d262d13a31ffba216", size = 912449, upload-time = "2026-06-16T12:45:57.553Z" }
+sdist = { url = "https://sfw.security.sentry.io/pypi/packages/0c/35/9e197be685a532adcb86a4cf7f791b2a590e072b9b65389429e5fdec9c47/sentry_sdk-3.1.0.tar.gz", hash = "sha256:f1c58b825e0399a75b79b624011ad68df74569c4da6b7095d938d5b04639668b", size = 901765, upload-time = "2026-12-10T09:07:44.605Z" }
 wheels = [
-    { url = "https://sfw.security.sentry.io/pypi/packages/7b/57/cb205f7d93373120f666b9c5736dc0815524d96a9b278e7a728f018dc22a/sentry_sdk-2.63.0-py3-none-any.whl", hash = "sha256:3a9b5ddd403f79eb73bd670f75f04485819db53d28f76ced7bc09041cb0dfd6a", size = 495950, upload-time = "2026-06-16T12:45:55.819Z" },
+    { url = "https://sfw.security.sentry.io/pypi/packages/73/e0/613112f430dbb739b3e467ce4211092402f7dcd46f2c656ef2bbcdf136cb/sentry_sdk-3.1.0-py3-none-any.whl", hash = "sha256:9fb72ef170a4f59c82e7f4ff01232beefc0160c1cd0eca713c4dac4e0d2a0687", size = 482897, upload-time = "2026-12-10T09:07:43.418Z" },
 ]
 
 [[package]]
@@ -1221,7 +1207,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "devservices", specifier = ">=1.1.5" },
+    { name = "devservices", specifier = ">=1.6.1" },
     { name = "maturin", specifier = ">=1.5.1" },
     { name = "mypy", specifier = ">=1.14.1" },
     { name = "prek", specifier = ">=0.5.10" },
