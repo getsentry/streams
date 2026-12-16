@@ -36,6 +36,7 @@ streams-k8s-operator = "sentry_streams_k8s.operator.operator:main"
 dev = [
     "kopf>=1.37",
     "kubernetes>=29",
+    "mypy>=1.14.1",
     "prek>=0.5.10",
     "pytest>=8.3.4",
     "responses>=0.25.6",
@@ -96,7 +97,7 @@ unsafe-fixes = false
 [tool.ruff.lint]
 select = [
     "F", "B", "BLE001", "PLE", "YTT",
-    "E722", "E902", "W605",
+    "E711", "E713", "E714", "E721", "E722", "E731", "E741", "E742", "E743", "E902", "W605",
     "ANN001", "ANN002", "ANN003", "ANN201",
     "ASYNC100", "ASYNC105", "ASYNC2",
     "DTZ003", "DTZ004",

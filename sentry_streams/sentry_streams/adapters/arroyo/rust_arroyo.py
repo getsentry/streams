@@ -259,7 +259,7 @@ class RustArroyoAdapter(StreamAdapter[Route, Route]):
 
     @classmethod
     # Needs MetricsConfig; loader.py calls it directly.
-    def build(  # ty: ignore[incompatible-method-override]
+    def build(  # type: ignore[override]  # ty: ignore[incompatible-method-override]
         cls,
         config: PipelineConfig,
         metrics_config: MetricsConfig,

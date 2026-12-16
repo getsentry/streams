@@ -159,8 +159,8 @@ def router_pipeline() -> Pipeline[IngestMetric]:
             routing_function=lambda msg: "set" if msg.payload["type"] == "s" else "not_set",
             # Branch pipelines are typed by their output, not the router input.
             routing_table={  # ty: ignore[invalid-argument-type]
-                "set": branch_1,
-                "not_set": branch_2,
+                "set": branch_1,  # type: ignore[dict-item]
+                "not_set": branch_2,  # type: ignore[dict-item]
             },
         )
     )
@@ -193,8 +193,8 @@ def broadcast_pipeline() -> Pipeline[IngestMetric]:
             "broadcast",
             # Branch pipelines are typed by their output, not the broadcast input.
             routes=[  # ty: ignore[invalid-argument-type]
-                branch_1,
-                branch_2,
+                branch_1,  # type: ignore[list-item]
+                branch_2,  # type: ignore[list-item]
             ],
         )
     )

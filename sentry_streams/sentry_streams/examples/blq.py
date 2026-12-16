@@ -38,8 +38,8 @@ pipeline = (
         routing_function=should_send_to_blq,
         # Branch pipelines are typed by their output, not the router input.
         routing_table={  # ty: ignore[invalid-argument-type]
-            DownstreamBranch.RECENT: storage_branch,
-            DownstreamBranch.DELAYED: save_delayed_message,
+            DownstreamBranch.RECENT: storage_branch,  # type: ignore[dict-item]
+            DownstreamBranch.DELAYED: save_delayed_message,  # type: ignore[dict-item]
         },
     )
 )

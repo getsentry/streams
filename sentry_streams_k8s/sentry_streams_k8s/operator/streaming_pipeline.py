@@ -45,7 +45,8 @@ def from_crd_spec(crd_spec: Mapping[str, Any], *, name: str | None = None) -> St
     spec: dict[str, Any] = dict(crd_spec)
     if "pipeline_name" not in spec and name is not None:
         spec["pipeline_name"] = name
-    return spec  # ty: ignore[invalid-explicit-return]  # validate() checks required keys; the CRD schema checks types
+    # validate() checks required keys; the CRD schema checks types.
+    return spec  # type: ignore[return-value]  # ty: ignore[invalid-explicit-return]
 
 
 def validate(spec: StreamingPipelineSpec) -> None:

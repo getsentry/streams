@@ -93,7 +93,7 @@ unsafe-fixes = false
 [tool.ruff.lint]
 select = [
     "F", "B", "BLE001", "PLE", "YTT",
-    "E722", "E902", "W605",
+    "E711", "E713", "E714", "E721", "E722", "E731", "E741", "E742", "E743", "E902", "W605",
     "ANN001", "ANN002", "ANN003", "ANN201",
     "ASYNC100", "ASYNC105", "ASYNC2",
     "DTZ003", "DTZ004",

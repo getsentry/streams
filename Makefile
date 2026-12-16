@@ -38,6 +38,8 @@ typecheck:
 	. ./sentry_streams/.venv/bin/activate && cd ./sentry_streams/tests/rust_test_functions/ && maturin develop
 	./sentry_streams/.venv/bin/ty check --project sentry_streams --python sentry_streams/.venv
 	./sentry_streams_k8s/.venv/bin/ty check --project sentry_streams_k8s --python sentry_streams_k8s/.venv
+	./sentry_streams/.venv/bin/mypy --config-file sentry_streams/mypy.ini --strict sentry_streams/
+	./sentry_streams_k8s/.venv/bin/mypy --config-file sentry_streams_k8s/mypy.ini --strict sentry_streams_k8s/sentry_streams_k8s/
 .PHONY: typecheck
 
 lint:

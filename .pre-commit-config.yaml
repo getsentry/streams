@@ -48,6 +48,12 @@ repos:
         # https://github.com/rust-lang/rustfmt/issues/4485
         entry: rustfmt --edition 2021
         files: ^sentry_streams/.*\.rs$
+      - id: mypy
+        name: mypy
+        entry: mypy
+        files: ^sentry_streams/.*\.py$
+        types: [python]
+        language: system
       - id: ruff
         name: ruff
         entry: ruff check
