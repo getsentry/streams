@@ -28,11 +28,6 @@ repos:
       - id: black
         files: ^sentry_streams_k8s/.+
         args: [--config=./sentry_streams_k8s/pyproject.toml]
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.1.1
-    hooks:
-      - id: flake8
-        language_version: python3.13
   - repo: https://github.com/pycqa/isort
     rev: 6.0.0
     hooks:
@@ -53,11 +48,23 @@ repos:
         # https://github.com/rust-lang/rustfmt/issues/4485
         entry: rustfmt --edition 2021
         files: ^sentry_streams/.*\.rs$
-      - id: mypy
-        name: mypy
-        entry: mypy
-        files: ^sentry_streams/.*\.py$
-        types: [python]
+      - id: ruff
+        name: ruff
+        entry: ruff check
+        files: ^sentry_streams(_k8s)?/
+        types_or: [python, pyi]
+        language: system
+      - id: ty-sentry-streams
+        name: ty (sentry_streams)
+        entry: ty check --project sentry_streams --python sentry_streams/.venv
+        files: ^sentry_streams/.*\.pyi?$
+        pass_filenames: false
+        language: system
+      - id: ty-sentry-streams-k8s
+        name: ty (sentry_streams_k8s)
+        entry: ty check --project sentry_streams_k8s --python sentry_streams_k8s/.venv
+        files: ^sentry_streams_k8s/.*\.pyi?$
+        pass_filenames: false
         language: system
 
 default_language_version:

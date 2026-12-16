@@ -58,18 +58,17 @@ When not using the root Makefile:
 Manual type checking:
 
 ```bash
-# Run mypy
-.venv/bin/mypy --config-file mypy.ini --strict sentry_streams_k8s/
+# Run ty
+.venv/bin/ty check
 ```
 
 **Note:** Using `make typecheck` from the repository root is recommended.
 
 ### Type Checking Configuration
 
-Type checking is configured in `mypy.ini`:
-- Python version: 3.11
-- Strict mode enabled
-- Missing imports are flagged as errors
+ty and Ruff are configured in `pyproject.toml` (`[tool.ty]`, `[tool.ruff]`):
+- Python version: 3.11, the lowest version the package supports
+- Unsound `Any` flows, unused or blanket ignore comments, and disjoint casts are errors
 
 ### Building from Package Directory
 

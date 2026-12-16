@@ -79,10 +79,18 @@ Runs tests for the `sentry_streams_k8s` package.
 ```bash
 make typecheck
 ```
-Runs `mypy` type checking on both packages. This will:
+Runs `ty` type checking on both packages. This will:
 - Build Rust modules needed for type checking
-- Run strict type checking on `sentry_streams`
-- Run strict type checking on `sentry_streams_k8s`
+- Run `ty check` on `sentry_streams`
+- Run `ty check` on `sentry_streams_k8s`
+
+```bash
+make lint
+```
+Runs `ruff check` on both packages.
+
+ty and Ruff are configured in each package's `pyproject.toml`. They target Python 3.11, the
+lowest version the published packages support.
 
 ### Building and Documentation
 
