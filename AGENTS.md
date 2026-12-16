@@ -103,7 +103,7 @@ Builds the Sphinx documentation for the streaming platform.
 
 ## Development Prerequisites
 
-- **Python 3.11+**
+- **Python 3.13** for development (the published packages support Python 3.11+)
 - **Rust toolchain** (for `sentry_streams` development)
 - **uv** package manager (automatically installed by `make install-dev`)
 - **direnv** (recommended for automatic environment setup)
