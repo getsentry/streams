@@ -69,7 +69,7 @@ def test_msg_serializer_custom_dt_format() -> None:
 def test_batch_msg_parser_nominal_case() -> None:
     payload: Sequence[bytes] = [json.dumps(INGEST_METRIC).encode("utf-8")]
 
-    msg = PyMessage(
+    msg = PyMessage[Sequence[bytes]](
         payload=payload,
         schema="ingest-metrics",
         headers=[],
@@ -107,7 +107,9 @@ def test_batch_parser_validates_by_default() -> None:
     step = BatchParser[IngestMetric]("batch-parser").convert()
     assert isinstance(step, Map)
     payloads: Sequence[bytes] = [b"{}"]
-    msg = PyMessage(payload=payloads, schema="ingest-metrics", headers=[], timestamp=0.0)
+    msg = PyMessage[Sequence[bytes]](
+        payload=payloads, schema="ingest-metrics", headers=[], timestamp=0.0
+    )
     mock_stats = MagicMock()
     with (
         patch("sentry_streams.pipeline.msg_codecs.get_stats", return_value=mock_stats),
@@ -121,7 +123,9 @@ def test_batch_parser_skip_validation() -> None:
     step = BatchParser[IngestMetric]("batch-parser", skip_validation=True).convert()
     assert isinstance(step, Map)
     payloads: Sequence[bytes] = [b"{}", b'{"extra": true}']
-    msg = PyMessage(payload=payloads, schema="ingest-metrics", headers=[], timestamp=0.0)
+    msg = PyMessage[Sequence[bytes]](
+        payload=payloads, schema="ingest-metrics", headers=[], timestamp=0.0
+    )
     mock_stats = MagicMock()
     with patch("sentry_streams.pipeline.msg_codecs.get_stats", return_value=mock_stats):
         assert step.resolved_function(msg) == [{}, {"extra": True}]

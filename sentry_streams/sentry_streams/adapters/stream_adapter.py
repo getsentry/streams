@@ -181,8 +181,8 @@ class RuntimeTranslator(Generic[StreamT, StreamSinkT]):
             else:
                 step = step.convert()
 
-        assert hasattr(step, "step_type")
-        step_type = step.step_type
+        step_type = getattr(step, "step_type", None)
+        assert isinstance(step_type, StepType)
 
         if step_type is StepType.SOURCE:
             assert isinstance(step, Source)
@@ -216,6 +216,9 @@ class RuntimeTranslator(Generic[StreamT, StreamSinkT]):
         elif step_type is StepType.BROADCAST:
             assert isinstance(step, Broadcast) and stream is not None
             return self.adapter.broadcast(step, stream)
+
+        elif step_type is StepType.BRANCH:
+            raise AssertionError(f"Branch step {step_name} is not translated directly")
 
         else:
             assert_never(step_type)

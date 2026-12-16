@@ -3,12 +3,12 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from copy import deepcopy
 from typing import (
-    Any,
     Generic,
-    Mapping,
+    NotRequired,
     Optional,
     Sequence,
     Tuple,
+    TypedDict,
     TypeVar,
     Union,
 )
@@ -21,6 +21,13 @@ TPayload = TypeVar("TPayload")
 RustMessage = Union[PyAnyMessage, RawMessage]
 # Represents the Rust message types which can be sent into a delegate step
 PipelineMessage = Union[RustMessage, PyWatermark]
+
+
+class PickledMessage(TypedDict, Generic[TPayload]):
+    payload: TPayload
+    headers: Sequence[Tuple[str, bytes]]
+    timestamp: float
+    schema: NotRequired[str | None]
 
 
 class Message(ABC, Generic[TPayload]):
@@ -111,8 +118,8 @@ class PyMessage(Generic[TPayload], Message[TPayload]):
     ) -> None:
         self._payload: TPayload = payload
         self._headers: Sequence[Tuple[str, bytes]] = []
-        self._timestamp = timestamp
-        self._schema = schema
+        self._timestamp: float = timestamp
+        self._schema: str | None = schema
         self._cached_inner: PyAnyMessage | None = None
 
     @property
@@ -159,7 +166,7 @@ class PyMessage(Generic[TPayload], Message[TPayload]):
             self._schema,
         )
 
-    def __getstate__(self) -> Mapping[str, Any]:
+    def __getstate__(self) -> PickledMessage[TPayload]:
         return {
             "payload": self.payload,
             "headers": self.headers,
@@ -167,7 +174,7 @@ class PyMessage(Generic[TPayload], Message[TPayload]):
             "schema": self.schema,
         }
 
-    def __setstate__(self, state: Mapping[str, Any]) -> None:
+    def __setstate__(self, state: PickledMessage[TPayload]) -> None:
         self._payload = state["payload"]
         self._headers = state["headers"]
         self._timestamp = state["timestamp"]
@@ -192,10 +199,10 @@ class PyRawMessage(Message[bytes]):
         timestamp: float,
         schema: Optional[str] = None,
     ) -> None:
-        self._payload = payload
+        self._payload: bytes = payload
         self._headers: Sequence[Tuple[str, bytes]] = []
-        self._timestamp = timestamp
-        self._schema = schema
+        self._timestamp: float = timestamp
+        self._schema: str | None = schema
         self._cached_inner: RawMessage | None = None
 
     @property
@@ -240,7 +247,7 @@ class PyRawMessage(Message[bytes]):
             self._schema,
         )
 
-    def __getstate__(self) -> Mapping[str, Any]:
+    def __getstate__(self) -> PickledMessage[bytes]:
         return {
             "payload": self.payload,
             "headers": self.headers,
@@ -248,7 +255,7 @@ class PyRawMessage(Message[bytes]):
             "schema": self.schema,
         }
 
-    def __setstate__(self, state: Mapping[str, Any]) -> None:
+    def __setstate__(self, state: PickledMessage[bytes]) -> None:
         self._payload = state["payload"]
         self._headers = state["headers"]
         self._timestamp = state["timestamp"]
@@ -263,7 +270,7 @@ def rust_msg_equals(msg: RustMessage, other: RustMessage) -> bool:
     as the payload is a PyAny
     """
     return (
-        msg.payload == other.payload
+        bool(msg.payload == other.payload)
         and msg.headers == other.headers
         and msg.timestamp == other.timestamp
         and msg.schema == other.schema

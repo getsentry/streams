@@ -4,7 +4,6 @@ import time
 from datetime import datetime
 from typing import Any, Generic, Sequence, Tuple, TypeVar, Union, cast
 
-from arroyo.processing.strategies.abstract import ProcessingStrategy
 from arroyo.types import FilteredPayload
 from arroyo.types import Message as ArroyoMessage
 from arroyo.types import Partition, Topic, Value
@@ -65,7 +64,7 @@ def reduced_msg_to_rust(
             # this is the actual raw payload
             payload: Any = message.payload.payload
         else:
-            payload = message.payload
+            payload = cast(Any, message.payload)
 
         timestamp = message.timestamp.timestamp() if message.timestamp is not None else time.time()
         if isinstance(payload, Sequence) and isinstance(payload[0], tuple):
@@ -119,16 +118,11 @@ class ReduceDelegateFactory(RustOperatorFactory, Generic[TStrategyOut]):
         retriever = OutputRetriever[Union[FilteredPayload, TStrategyOut]](reduced_msg_to_rust)
         route = Route(source="dummy", waypoints=[])
 
-        # Need a cast because `build_arroyo_windowed_reduce` has the wrong type hint.
-        # It uses the same parameter TPayload for input and output.
-        reducer = cast(
-            ProcessingStrategy[Union[FilteredPayload, RoutedValue]],
-            build_arroyo_windowed_reduce(
-                self.__step.windowing,
-                self.__step.aggregate_fn,
-                retriever,
-                route,
-            ),
+        reducer = build_arroyo_windowed_reduce(
+            self.__step.windowing,
+            self.__step.aggregate_fn,
+            retriever,
+            route,
         )
 
         return ArroyoStrategyDelegate(reducer, rust_msg_to_arroyo_reduce, retriever)

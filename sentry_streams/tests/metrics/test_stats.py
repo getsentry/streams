@@ -53,9 +53,9 @@ def test_no_flush_before_deadline(
     inner.increment.assert_not_called()
     inner.timing.assert_not_called()
     # Last flush time is only set on a successful flush
-    last_flush: float = object.__getattribute__(stats, "_PipelineStats__last_flush_time")
+    last_flush = object.__getattribute__(stats, "_PipelineStats__last_flush_time")
     assert last_flush == 100.0
-    exec_buf: dict[str, int] = stats._exec_buffer  # noqa: SLF001
+    exec_buf: dict[str, int] = stats._exec_buffer
     assert exec_buf["a"] == 1
 
 

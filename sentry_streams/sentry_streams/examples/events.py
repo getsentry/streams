@@ -63,17 +63,17 @@ class AlertsBuffer(Accumulator[Message[TimeSeriesDataPoint], Union[p95AlertData,
         self.alert_type: str
         self.alert_id: int
 
-    def add(self, message: Message[TimeSeriesDataPoint]) -> Self:
-        value = message.payload
-        if value.alert_type == "count":
+    def add(self, value: Message[TimeSeriesDataPoint]) -> Self:
+        data_point = value.payload
+        if data_point.alert_type == "count":
             self.count += 1
-            self.alert_type = value.alert_type
-            self.alert_id = value.alert_id
+            self.alert_type = data_point.alert_type
+            self.alert_id = data_point.alert_id
 
-        if value.alert_type == "p95":
-            self.latencies.append(value.latency)
-            self.alert_type = value.alert_type
-            self.alert_id = value.alert_id
+        if data_point.alert_type == "p95":
+            self.latencies.append(data_point.latency)
+            self.alert_type = data_point.alert_type
+            self.alert_id = data_point.alert_id
 
         return self
 
@@ -120,7 +120,9 @@ def materialize_alerts(
     if isinstance(alerts_for_project, dict):
         tags = event["data"]["tags"] or []
         for tag in tags:
-            alert_id = alerts_for_project[tag]
+            if tag is None:
+                continue
+            alert_id = alerts_for_project[tag[0]]
             alert_rule = REGISTERED_ALERTS[alert_id]
             alert_type = alert_rule["type"]
             assert isinstance(alert_type, str)
@@ -147,5 +149,5 @@ def materialize_alerts(
 
 class GroupByAlertID(GroupBy):
 
-    def get_group_by_key(self, alerting_event: TimeSeriesDataPoint) -> int:
-        return alerting_event.alert_id
+    def get_group_by_key(self, payload: TimeSeriesDataPoint) -> int:
+        return payload.alert_id

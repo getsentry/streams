@@ -1,7 +1,6 @@
 import json
 import time
 from datetime import datetime
-from typing import Mapping
 from unittest import mock
 
 from arroyo.backends.kafka.consumer import KafkaPayload
@@ -28,7 +27,7 @@ def test_submit(metric: IngestMetric) -> None:
     produced_msg = StreamsMessage(json.dumps(metric).encode("utf-8"), [], time.time(), None)
     msg = StreamsMessage(metric, [], time.time(), None)
 
-    messages: Mapping[str, Message[RoutedValue]] = {
+    messages = {
         "correct": make_msg(
             payload=produced_msg,
             route=Route(source="source", waypoints=["correct_branch"]),

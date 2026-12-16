@@ -355,14 +355,17 @@ class DevNullSink(Sink[TIn]):
         if loaded_config.get("batch_size") is not None:
             self.batch_size = loaded_config.get("batch_size")
 
-        if loaded_config.get("batch_time_ms") is not None:
-            self.batch_time_ms = float(loaded_config.get("batch_time_ms"))  # type: ignore
+        batch_time_ms = loaded_config.get("batch_time_ms")
+        if batch_time_ms is not None:
+            self.batch_time_ms = float(batch_time_ms)
 
-        if loaded_config.get("average_sleep_time_ms") is not None:
-            self.average_sleep_time_ms = float(loaded_config.get("average_sleep_time_ms"))  # type: ignore
+        average_sleep_time_ms = loaded_config.get("average_sleep_time_ms")
+        if average_sleep_time_ms is not None:
+            self.average_sleep_time_ms = float(average_sleep_time_ms)
 
-        if loaded_config.get("max_sleep_time_ms") is not None:
-            self.max_sleep_time_ms = float(loaded_config.get("max_sleep_time_ms"))  # type: ignore
+        max_sleep_time_ms = loaded_config.get("max_sleep_time_ms")
+        if max_sleep_time_ms is not None:
+            self.max_sleep_time_ms = float(max_sleep_time_ms)
 
 
 @dataclass
@@ -381,7 +384,7 @@ class FunctionTransform(Transform[TIn, TOut], Generic[TIn, TOut]):
         Returns a callable of the transform function defined, or referenced in the
         this class
         """
-        if callable(self.function):
+        if not isinstance(self.function, str):
             return self.function
 
         fn_path = self.function
@@ -482,7 +485,7 @@ class PredicateFilter(Filter[TIn], Generic[TIn]):
         Returns a callable of the filter function defined, or referenced in the
         this class
         """
-        if callable(self.function):
+        if not isinstance(self.function, str):
             return self.function
 
         fn_path = self.function
@@ -712,7 +715,7 @@ class FlatMap(Transform[TIn, TOut], Generic[TIn, TOut]):
         """
         Returns a callable of the flatmap function defined, or referenced in this class
         """
-        if callable(self.function):
+        if not isinstance(self.function, str):
             return self.function
 
         fn_path = self.function

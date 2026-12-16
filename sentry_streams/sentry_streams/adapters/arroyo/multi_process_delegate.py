@@ -64,7 +64,7 @@ def mapped_msg_to_rust(
 
 def rust_to_arroyo_msg(
     message: RustMessage, committable: Committable
-) -> ArroyoMessage[Message[TMapIn]]:
+) -> ArroyoMessage[Message[Any]]:
     """
     Prepares messages for the RunTaskInMultiprocessing strategy.
     The input is a `Message` provided by the rust runtime.
@@ -148,5 +148,6 @@ class MultiprocessDelegateFactory(RustOperatorFactory, Generic[TMapIn, TMapOut])
             prefetch_batches=self.__prefetch_batches,
         )
 
-        ret = ArroyoStrategyDelegate(processor, rust_to_arroyo_msg, retriever)
-        return ret
+        return ArroyoStrategyDelegate[
+            FilteredPayload | Message[TMapIn], FilteredPayload | Message[TMapOut]
+        ](processor, rust_to_arroyo_msg, retriever)

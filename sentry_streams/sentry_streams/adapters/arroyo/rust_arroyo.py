@@ -258,7 +258,8 @@ class RustArroyoAdapter(StreamAdapter[Route, Route]):
         self.__sentry_dsn = sentry_sdk_config.get("dsn") if sentry_sdk_config else None
 
     @classmethod
-    def build(  # type: ignore[override]
+    # Needs MetricsConfig; loader.py calls it directly.
+    def build(  # ty: ignore[incompatible-method-override]
         cls,
         config: PipelineConfig,
         metrics_config: MetricsConfig,

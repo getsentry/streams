@@ -171,7 +171,8 @@ def test_router(metric: IngestMetric, transformed_metric: IngestMetric) -> None:
             "other": branch(name="other_branch"),
         },
     )
-    pipeline.apply(pipeline_router)  # type: ignore[arg-type]
+    # Registers the step without a Transform.
+    pipeline.apply(pipeline_router)  # ty: ignore[invalid-argument-type]
     arroyo_router = RouterStep(Route(source="source1", waypoints=[]), pipeline_router)
 
     next_strategy = mock.Mock(spec=ProcessingStrategy)
@@ -228,7 +229,8 @@ def test_broadcast(metric: IngestMetric, transformed_metric: IngestMetric) -> No
             branch(name="other_branch"),
         ],
     )
-    pipeline.apply(pipeline_router)  # type: ignore[arg-type]
+    # Registers the step without a Transform.
+    pipeline.apply(pipeline_router)  # ty: ignore[invalid-argument-type]
     arroyo_broadcast = BroadcastStep(Route(source="source1", waypoints=[]), pipeline_router)
 
     next_strategy = mock.Mock(spec=ProcessingStrategy)

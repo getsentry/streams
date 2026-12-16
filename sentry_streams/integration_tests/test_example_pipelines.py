@@ -65,7 +65,7 @@ def create_topic(topic_name: str, num_partitions: int) -> None:
         "--partitions",
         str(num_partitions),
     ]
-    res = subprocess.run(create_topic_cmd, capture_output=True, text=True)
+    res = subprocess.run(create_topic_cmd, capture_output=True, text=True, check=False)
     if res.returncode != 0:
         if "already exists" in res.stderr:
             return
@@ -113,7 +113,7 @@ def send_messages_to_topic(topic_name: str, messages: list[str]) -> None:
         producer.flush()
         print(f"Sent {len(messages)} messages to kafka topic {topic_name}")
     except Exception as e:
-        raise Exception(f"Failed to send messages to kafka: {e}")
+        raise Exception(f"Failed to send messages to kafka: {e}") from e
 
 
 def get_topic_size(topic_name: str) -> int:
@@ -155,6 +155,7 @@ def run_example_test(test: PipelineRun) -> None:
 
     print(f"{test.name}: Waiting for messages")
     start_time = time.time()
+    received: dict[str, tuple[int, bool]] = {}
     while time.time() - start_time < 30:
         if process.poll() is not None:  # Runner shouldn't stop
             stdout, stderr = process.communicate()
