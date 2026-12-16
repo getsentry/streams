@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import MutableMapping
 from datetime import datetime, timezone
 from typing import Any, TypedDict, cast
 
@@ -103,7 +104,9 @@ def _prune_stale_resources(
         namespace=workload_namespace,
         label_selector=selector,
     )
-    for deployment in deployments.items:
+    # kubernetes 36 is untyped, so ty infers a union of every deserializer return type.
+    # The synchronous list call returns a V1DeploymentList.
+    for deployment in deployments.items:  # ty: ignore[missing-union-attribute, not-iterable]
         if deployment.metadata.name not in desired_deployments:
             logger.info(
                 "Pruning stale deployment %s/%s",
@@ -120,7 +123,9 @@ def _prune_stale_resources(
         namespace=workload_namespace,
         label_selector=selector,
     )
-    for configmap in configmaps.items:
+    # kubernetes 36 is untyped, so ty infers a union of every deserializer return type.
+    # The synchronous list call returns a V1ConfigMapList.
+    for configmap in configmaps.items:  # ty: ignore[missing-union-attribute, not-iterable]
         if configmap.metadata.name not in desired_configmaps:
             logger.info(
                 "Pruning stale configmap %s/%s",
@@ -147,7 +152,8 @@ def _merge_conditions(
     for condition in conditions:
         existing = published.get(condition["type"])
         if existing is not None and existing.get("status") == condition["status"]:
-            condition = {**condition, "lastTransitionTime": existing["lastTransitionTime"]}
+            condition = condition.copy()
+            condition["lastTransitionTime"] = existing["lastTransitionTime"]
         merged.append(condition)
     return merged
 
@@ -164,10 +170,8 @@ def reconcile_pipeline(
     status: PipelineStatusPatch | None = None,
     previous_conditions: list[V1ConditionDict] | None = None,
 ) -> None:
-    status_patch = (
-        status
-        if status is not None
-        else cast(PipelineStatusPatch, patch.status) if patch is not None else None
+    status_patch: PipelineStatusPatch | MutableMapping[str, Any] | None = (
+        status if status is not None else patch.status if patch is not None else None
     )
 
     now = datetime.now(timezone.utc).replace(microsecond=0)
@@ -197,7 +201,9 @@ def reconcile_pipeline(
                     core.api_client.sanitize_for_serialization(failed),
                 ),
             )
-        raise kopf.PermanentError(f"StreamingPipeline {namespace}/{name} failed to render: {e}")
+        raise kopf.PermanentError(
+            f"StreamingPipeline {namespace}/{name} failed to render: {e}"
+        ) from e
 
     manifests: list[V1ConfigMapDict | V1DeploymentDict] = [
         result["configmap"],

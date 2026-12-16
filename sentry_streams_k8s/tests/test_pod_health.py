@@ -181,10 +181,12 @@ def test_pod_health_replaces_terminal_failures(pod_kwargs: dict[str, Any], reaso
 
 @pytest.mark.parametrize("statuses_key", ["container_statuses", "init_container_statuses"])
 def test_completed_container_does_not_fail_pod(statuses_key: str) -> None:
+    statuses = [make_terminated_container_status(0, "Completed")]
     health = pod_health(
         make_pod(
             phase="Running",
-            **{statuses_key: [make_terminated_container_status(0, "Completed")]},
+            container_statuses=statuses if statuses_key == "container_statuses" else None,
+            init_container_statuses=statuses if statuses_key == "init_container_statuses" else None,
         ),
         datetime(2026, 7, 15, tzinfo=timezone.utc),
     )
@@ -204,11 +206,13 @@ def test_pod_health_classifies_init_and_permanent_waiting_reasons(
     statuses_key: str, reason: str, expected_reason: str, permanent: bool
 ) -> None:
     now = datetime(2026, 7, 15, tzinfo=timezone.utc)
+    statuses = [make_waiting_container_status(reason)]
     health = pod_health(
         make_pod(
             creation_timestamp=now,
             phase="Pending",
-            **{statuses_key: [make_waiting_container_status(reason)]},
+            container_statuses=statuses if statuses_key == "container_statuses" else None,
+            init_container_statuses=statuses if statuses_key == "init_container_statuses" else None,
         ),
         now,
     )

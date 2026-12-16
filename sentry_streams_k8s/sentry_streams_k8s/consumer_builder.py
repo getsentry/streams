@@ -112,6 +112,10 @@ def get_multiprocess_config(pipeline_config: dict[str, Any]) -> tuple[int | None
 
             processes = multi_process.get("processes")
             if processes is not None:
+                if not isinstance(processes, int):
+                    raise ValueError(
+                        f"parallelism.multi_process.processes must be an integer, got {processes!r}"
+                    )
                 segments_with_parallelism.append(segment_idx)
                 if process_count is None:
                     process_count = processes
