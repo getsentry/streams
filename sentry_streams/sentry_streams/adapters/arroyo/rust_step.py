@@ -300,7 +300,6 @@ class ArroyoStrategyDelegate(RustOperatorDelegate, Generic[TStrategyIn, TStrateg
         """
         try:
             for partition, offset in watermark.committable.items():
-
                 if self.__globbed_committable[partition] < offset:
                     return False
         except KeyError:

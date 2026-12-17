@@ -13,7 +13,6 @@ FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
 
 class CaptureTransport(Transport):
-
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.events: List[Any] = []

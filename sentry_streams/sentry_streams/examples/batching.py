@@ -21,7 +21,7 @@ pipeline = streaming_source(
 
 # Extract bytes from the batched tuples
 def extract_bytes_from_batch(
-    msg: Message[MutableSequence[Tuple[bytes, Optional[str]]]]
+    msg: Message[MutableSequence[Tuple[bytes, Optional[str]]]],
 ) -> Sequence[bytes]:
     return [item[0] for item in msg.payload]
 

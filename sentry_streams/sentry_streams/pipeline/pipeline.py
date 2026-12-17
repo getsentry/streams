@@ -103,9 +103,9 @@ class Pipeline(Generic[TOut]):
         The source of the other pipeline (which must be a Branch) is set to be the child
         of the merge_point step.
         """
-        assert not isinstance(
-            other.root, Source
-        ), "Cannot merge a pipeline into another if it contains a stream source"
+        assert not isinstance(other.root, Source), (
+            "Cannot merge a pipeline into another if it contains a stream source"
+        )
 
         other_pipeline_sources = {
             n for n in other.steps if other.steps[n].name not in other.incoming_edges
@@ -475,9 +475,7 @@ class PredicateFilter(Filter[TIn], Generic[TIn]):
     def post_rust_function_validation(self, func: InternalRustFunction[TIn, TOut]) -> None:
         output_type = func.output_type()
         if output_type != "bool":
-            raise TypeError(
-                f"Filter function {func} should return bool, " f"but returns {output_type}"
-            )
+            raise TypeError(f"Filter function {func} should return bool, but returns {output_type}")
 
     @property
     def resolved_function(self) -> Callable[[Message[TIn]], bool]:

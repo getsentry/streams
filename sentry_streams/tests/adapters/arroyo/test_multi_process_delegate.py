@@ -2,9 +2,8 @@ from datetime import datetime
 from typing import Any, Union, cast
 
 from arroyo.processing.strategies.run_task import RunTask
-from arroyo.types import FilteredPayload
+from arroyo.types import FilteredPayload, Partition, Topic, Value
 from arroyo.types import Message as ArroyoMessage
-from arroyo.types import Partition, Topic, Value
 
 from sentry_streams.adapters.arroyo.multi_process_delegate import (
     mapped_msg_to_rust,

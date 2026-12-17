@@ -77,7 +77,6 @@ class ArroyoAccumulator:
 
 
 class MetricsReportingAccumulator(Accumulator[PipelineMessage[InputType], OutputType]):
-
     def __init__(
         self, acc: Callable[[], Accumulator[PipelineMessage[InputType], OutputType]], name: str
     ) -> None:
@@ -108,7 +107,6 @@ class MetricsReportingAccumulator(Accumulator[PipelineMessage[InputType], Output
 
 
 class MetricsReportingReduce(PipelineReduce[MeasurementUnit, InputType, OutputType]):
-
     def __init__(
         self, reduce: PipelineReduce[MeasurementUnit, InputType, OutputType], name: str
     ) -> None:
@@ -310,7 +308,6 @@ def build_arroyo_windowed_reduce(
         case SlidingWindow(window_size, window_slide):
             match (window_size, window_slide):
                 case (timedelta(), timedelta()):
-
                     size = window_size.total_seconds()
                     slide = window_slide.total_seconds()
 

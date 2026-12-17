@@ -96,7 +96,6 @@ class StreamSources:
         step.validate()
 
         if source_name not in self.__sources:
-
             source_config = self.config.get(source_name)
             assert source_config is not None, f"Config not provided for source {source_name}"
 
@@ -195,7 +194,6 @@ class ArroyoAdapter(StreamAdapter[Route, Route]):
         step.override_config(step_override_config)
 
         if sink_name not in self.__sinks:
-
             producer_config = self.steps_config.get(sink_name)
             assert producer_config is not None, f"Config not provided for sink {sink_name}"
 
@@ -212,9 +210,9 @@ class ArroyoAdapter(StreamAdapter[Route, Route]):
         else:
             producer = self.__sinks[sink_name]
 
-        assert (
-            stream.source in self.__consumers
-        ), f"Stream starting at source {stream.source} not found when adding a producer"
+        assert stream.source in self.__consumers, (
+            f"Stream starting at source {stream.source} not found when adding a producer"
+        )
 
         self.__consumers[stream.source].add_step(
             StreamSinkStep(route=stream, producer=producer, topic_name=step.stream_name)
@@ -226,9 +224,9 @@ class ArroyoAdapter(StreamAdapter[Route, Route]):
         """
         Builds a map operator for the platform the adapter supports.
         """
-        assert (
-            stream.source in self.__consumers
-        ), f"Stream starting at source {stream.source} not found when adding a map"
+        assert stream.source in self.__consumers, (
+            f"Stream starting at source {stream.source} not found when adding a map"
+        )
 
         self.__consumers[stream.source].add_step(MapStep(route=stream, pipeline_step=step))
         return stream
@@ -243,9 +241,9 @@ class ArroyoAdapter(StreamAdapter[Route, Route]):
         """
         Builds a filter operator for the platform the adapter supports.
         """
-        assert (
-            stream.source in self.__consumers
-        ), f"Stream starting at source {stream.source} not found when adding a filter"
+        assert stream.source in self.__consumers, (
+            f"Stream starting at source {stream.source} not found when adding a filter"
+        )
 
         if isinstance(step, HeadersFilter):
             raise NotImplementedError(
@@ -269,9 +267,9 @@ class ArroyoAdapter(StreamAdapter[Route, Route]):
         Build a reduce operator for the platform the adapter supports.
         """
 
-        assert (
-            stream.source in self.__consumers
-        ), f"Stream starting at source {stream.source} not found when adding a reduce"
+        assert stream.source in self.__consumers, (
+            f"Stream starting at source {stream.source} not found when adding a reduce"
+        )
 
         if isinstance(step, Batch) and step.batch_size_bytes is not None:
             raise ValueError(
@@ -291,9 +289,9 @@ class ArroyoAdapter(StreamAdapter[Route, Route]):
         """
         Build a broadcast operator for the platform the adapter supports.
         """
-        assert (
-            stream.source in self.__consumers
-        ), f"Stream starting at source {stream.source} not found when adding a broadcast step"
+        assert stream.source in self.__consumers, (
+            f"Stream starting at source {stream.source} not found when adding a broadcast step"
+        )
         self.__consumers[stream.source].add_step(BroadcastStep(route=stream, pipeline_step=step))
 
         return build_branches(stream, step.routes)
@@ -306,9 +304,9 @@ class ArroyoAdapter(StreamAdapter[Route, Route]):
         """
         Build a router operator for the platform the adapter supports.
         """
-        assert (
-            stream.source in self.__consumers
-        ), f"Stream starting at source {stream.source} not found when adding a router"
+        assert stream.source in self.__consumers, (
+            f"Stream starting at source {stream.source} not found when adding a router"
+        )
         self.__consumers[stream.source].add_step(RouterStep(route=stream, pipeline_step=step))
 
         return build_branches(stream, step.routing_table.values())

@@ -80,7 +80,6 @@ def transformed_metric() -> IngestMetric:
 
 
 class TestTransformerBatch(Accumulator[Message[IngestMetric], MutableSequence[IngestMetric]]):
-
     def __init__(self) -> None:
         self.batch: MutableSequence[IngestMetric] = []
 

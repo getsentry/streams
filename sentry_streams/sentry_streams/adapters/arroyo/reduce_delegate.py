@@ -4,9 +4,8 @@ import time
 from datetime import datetime
 from typing import Any, Generic, Sequence, Tuple, TypeVar, Union, cast
 
-from arroyo.types import FilteredPayload
+from arroyo.types import FilteredPayload, Partition, Topic, Value
 from arroyo.types import Message as ArroyoMessage
-from arroyo.types import Partition, Topic, Value
 
 from sentry_streams.adapters.arroyo.reduce import build_arroyo_windowed_reduce
 from sentry_streams.adapters.arroyo.routes import Route, RoutedValue

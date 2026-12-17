@@ -25,7 +25,6 @@ from sentry_streams.pipeline.window import SlidingWindow
 class TransformerBatch(
     Accumulator[Message[IngestMetric], MutableSequence[Tuple[IngestMetric, Optional[str]]]]
 ):
-
     def __init__(self) -> None:
         self.batch: MutableSequence[Tuple[IngestMetric, Optional[str]]] = []
 

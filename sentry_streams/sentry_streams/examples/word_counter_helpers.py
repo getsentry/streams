@@ -44,7 +44,6 @@ class EventsPipelineFilterFunctions:
 
 
 class GroupByWord(GroupBy):
-
     def get_group_by_key(self, payload: tuple[str, int]) -> str:
         return payload[0]
 
@@ -59,7 +58,6 @@ def simple_map(value: Message[bytes]) -> tuple[str, int]:
 
 
 class WordCounter(Accumulator[Message[tuple[str, int]], str]):
-
     def __init__(self) -> None:
         self.tup = ("", 0)
 

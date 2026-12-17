@@ -29,7 +29,6 @@ class MessageWrapper(ProcessingStrategy[Union[FilteredPayload, TPayload]]):
     def submit(self, message: Message[Union[FilteredPayload, TPayload]]) -> None:
         now = time.time()
         if not isinstance(message.payload, FilteredPayload):
-
             if isinstance(message.payload, RoutedValue):
                 # No need to wrap a StreamsMessage in StreamsMessage() again
                 # This case occurs when prior strategy is forwarding a message that belongs on a separate route

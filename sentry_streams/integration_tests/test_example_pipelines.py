@@ -183,9 +183,9 @@ def run_example_test(test: PipelineRun) -> None:
     print(f"Stderr: {stderr}")
 
     for sink_topic, (size, expected) in received.items():
-        assert (
-            expected
-        ), f"Expected {test.num_expected_messages[sink_topic]} messages on {sink_topic}, got {size}"
+        assert expected, (
+            f"Expected {test.num_expected_messages[sink_topic]} messages on {sink_topic}, got {size}"
+        )
 
 
 @dataclass

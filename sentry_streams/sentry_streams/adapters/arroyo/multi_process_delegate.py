@@ -8,9 +8,8 @@ from arroyo.processing.strategies.run_task_with_multiprocessing import (
     MultiprocessingPool,
     RunTaskWithMultiprocessing,
 )
-from arroyo.types import FilteredPayload
+from arroyo.types import FilteredPayload, Partition, Topic, Value
 from arroyo.types import Message as ArroyoMessage
-from arroyo.types import Partition, Topic, Value
 
 from sentry_streams.adapters.arroyo.rust_step import (
     ArroyoStrategyDelegate,

@@ -148,6 +148,5 @@ def materialize_alerts(
 
 
 class GroupByAlertID(GroupBy):
-
     def get_group_by_key(self, payload: TimeSeriesDataPoint) -> int:
         return payload.alert_id
