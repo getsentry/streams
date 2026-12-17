@@ -90,13 +90,17 @@ output-format = "concise"
 
 [tool.ruff]
 target-version = "py311"
+line-length = 100
 preview = false
 fix = false
 unsafe-fixes = false
 
+[tool.ruff.format]
+exclude = ["*.md"]
+
 [tool.ruff.lint]
 select = [
-    "F", "B", "BLE001", "PLE", "YTT",
+    "F", "I", "B", "BLE001", "PLE", "YTT",
     "E711", "E713", "E714", "E721", "E722", "E731", "E741", "E742", "E743", "E902", "W605",
     "ANN001", "ANN002", "ANN003", "ANN201",
     "ASYNC100", "ASYNC105", "ASYNC2",
@@ -126,10 +130,3 @@ ignore = [
 [tool.ruff.lint.flake8-annotations]
 suppress-dummy-args = true
 suppress-none-returning = true
-
-[tool.black]
-# File filtering is taken care of in pre-commit.
-line-length = 100
-
-[tool.isort]
-profile = "black"

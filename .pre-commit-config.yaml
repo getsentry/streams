@@ -19,26 +19,6 @@ repos:
       - id: detect-private-key
       - id: fix-encoding-pragma
         args: ["--remove"]
-  - repo: https://github.com/psf/black
-    rev: 24.10.0
-    hooks:
-      - id: black
-        files: ^sentry_streams/.+
-        args: [--config=./sentry_streams/pyproject.toml]
-      - id: black
-        files: ^sentry_streams_k8s/.+
-        args: [--config=./sentry_streams_k8s/pyproject.toml]
-  - repo: https://github.com/pycqa/isort
-    rev: 6.0.0
-    hooks:
-      - id: isort
-        name: isort (python)
-        files: ^sentry_streams/.+
-        args: [--settings-path=./sentry_streams/pyproject.toml]
-      - id: isort
-        name: isort (python)
-        files: ^sentry_streams_k8s/.+
-        args: [--settings-path=./sentry_streams_k8s/pyproject.toml]
   - repo: local
     hooks:
       - id: cargo-fmt
@@ -53,6 +33,12 @@ repos:
         entry: mypy
         files: ^sentry_streams/.*\.py$
         types: [python]
+        language: system
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format --check
+        files: ^sentry_streams(_k8s)?/
+        types_or: [python, pyi]
         language: system
       - id: ruff
         name: ruff

@@ -43,8 +43,8 @@ typecheck:
 .PHONY: typecheck
 
 lint:
-	cd sentry_streams && .venv/bin/ruff check .
-	cd sentry_streams_k8s && .venv/bin/ruff check .
+	cd sentry_streams && .venv/bin/ruff format --check . && .venv/bin/ruff check .
+	cd sentry_streams_k8s && .venv/bin/ruff format --check . && .venv/bin/ruff check .
 .PHONY: lint
 
 build-streams:

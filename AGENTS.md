@@ -90,7 +90,8 @@ mypy stays until ty covers its strict checks, such as `no_implicit_reexport`,
 ```bash
 make lint
 ```
-Runs `ruff check` on both packages.
+Runs `ruff format --check` and `ruff check` on both packages. Ruff formats the code and sorts
+imports (rule `I`); there is no black or isort.
 
 ty and Ruff are configured in each package's `pyproject.toml`, and mypy in each package's
 `mypy.ini`. They target Python 3.11, the lowest version the published packages support.
