@@ -2,6 +2,18 @@ apiVersion: v1
 entries:
   streaming-operator:
   - apiVersion: v2
+    appVersion: de20df6eca6911caf60ad7396415e204100c1265
+    created: "2026-12-18T19:55:29.427753133Z"
+    digest: ab01bbcbf7c340b541d17140b77985a799caeedf6ee13c1b44f8f0d15198f414
+    kubeVersion: '>=1.23.0-0'
+    name: streaming-operator
+    sources:
+    - https://github.com/getsentry/streams/tree/main/sentry_streams_k8s
+    type: application
+    urls:
+    - https://github.com/getsentry/streams/releases/download/streaming-operator-0.0.475/streaming-operator-0.0.475.tgz
+    version: 0.0.475
+  - apiVersion: v2
     appVersion: 6f6bf4edc864d5bcf878d009747faf4f8f350b16
     created: "2026-12-03T15:12:03.405556568Z"
     digest: 70698a39b877bd2a5f05b767bde9b46aa45d82b4ae085a6d9df0d5ebcaa1d1e9
@@ -253,4 +265,4 @@ entries:
     urls:
     - https://github.com/getsentry/streams/releases/download/streaming-operator-0.0.0-667bfbc420909a60c48527635f5a819e793575b6/streaming-operator-0.0.0-667bfbc420909a60c48527635f5a819e793575b6.tgz
     version: 0.0.0-667bfbc420909a60c48527635f5a819e793575b6
-generated: "2026-12-03T15:12:03.405700528Z"
+generated: "2026-12-18T19:55:29.428188557Z"
