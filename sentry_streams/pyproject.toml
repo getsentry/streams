@@ -61,6 +61,10 @@ testpaths  = ["tests"]
 
 [tool.ty.environment]
 python-version = "3.11"
+extra-paths = [
+    "sentry_streams/examples/rust_simple_map_filter/rust_transforms",
+    "tests/rust_test_functions",
+]
 
 [tool.ty.analysis]
 return-type-inference = "always"

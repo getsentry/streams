@@ -80,7 +80,7 @@ Runs tests for the `sentry_streams_k8s` package.
 make typecheck
 ```
 Runs `ty` and strict `mypy` type checking on both packages. This will:
-- Build Rust modules needed for type checking
+- Build the Rust example and test modules with `maturin develop`
 - Run `ty check` on `sentry_streams` and `sentry_streams_k8s`
 - Run `mypy --strict` on `sentry_streams` and `sentry_streams_k8s`
 

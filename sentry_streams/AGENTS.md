@@ -78,24 +78,15 @@ cargo test
 
 ### Type Checking from Package Directory
 
-Manual type checking requires building Rust modules first:
+ty and mypy read the `.pyi` stubs of the Rust example and test modules, so they need no
+`maturin develop` first:
 
 ```bash
-# Build Rust test modules first (required for complete type checking)
-cd sentry_streams/examples/rust_simple_map_filter/rust_transforms/
-uv run --locked --project ../../../.. maturin develop
-cd -
-
-cd tests/rust_test_functions/
-uv run --locked --project ../.. maturin develop
-cd -
-
-# Run ty and mypy
 uv run --locked ty check
 uv run --locked mypy --config-file mypy.ini --strict .
 ```
 
-**Note:** Using `make typecheck` from the repository root is recommended as it handles all build steps automatically.
+**Note:** `make typecheck` from the repository root runs the same checks for both packages and also builds the Rust example and test modules.
 
 ### Type Checking Configuration
 
