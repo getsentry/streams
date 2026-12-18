@@ -1,2 +1,3 @@
-# style(python): Reformat with ruff format and sort imports with Ruff
-b2730244be3ef0dda7639f0eee7e5293a5346757
+# build(python): Add ty, move to Ruff format and lint, keep mypy (#423)
+# Squash merge of the ruff format reformat (b273024) and the tooling change.
+8b4e99793cb014fd770abbccae07ab8786ee6596
