@@ -36,7 +36,7 @@ If working directly in the package directory without using the root Makefile:
 
 ```bash
 cd sentry_streams_k8s
-uv sync
+uv sync --locked
 ```
 
 This creates `.venv/` and installs all dependencies including development tools.
@@ -47,10 +47,10 @@ When not using the root Makefile:
 
 ```bash
 # All tests
-.venv/bin/pytest -vv tests/
+uv run --locked pytest -vv tests/
 
 # Specific test
-.venv/bin/pytest -vv tests/test_consumer.py::test_specific_function
+uv run --locked pytest -vv tests/test_consumer.py::test_specific_function
 ```
 
 ### Type Checking from Package Directory
@@ -59,8 +59,8 @@ Manual type checking:
 
 ```bash
 # Run ty and mypy
-.venv/bin/ty check
-.venv/bin/mypy --config-file mypy.ini --strict sentry_streams_k8s/
+uv run --locked ty check
+uv run --locked mypy --config-file mypy.ini --strict sentry_streams_k8s/
 ```
 
 **Note:** Using `make typecheck` from the repository root is recommended.
@@ -77,8 +77,7 @@ ty and Ruff are configured in `pyproject.toml` (`[tool.ty]`, `[tool.ruff]`), and
 Manual wheel building:
 
 ```bash
-uv pip install wheel build
-.venv/bin/python -m build --wheel
+uv build --wheel
 ```
 
 Wheels are created in `dist/`. **Recommended:** Use `make build-streams-k8s` from repository root.

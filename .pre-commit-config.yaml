@@ -30,31 +30,32 @@ repos:
         files: ^sentry_streams/.*\.rs$
       - id: mypy
         name: mypy
-        entry: mypy
+        entry: uv run --locked --project sentry_streams mypy --config-file sentry_streams/mypy.ini --strict sentry_streams/
         files: ^sentry_streams/.*\.py$
         types: [python]
+        pass_filenames: false
         language: system
       - id: ruff-format
         name: ruff format
-        entry: ruff format --check
+        entry: uv run --locked --project sentry_streams ruff format --check
         files: ^sentry_streams(_k8s)?/
         types_or: [python, pyi]
         language: system
       - id: ruff
         name: ruff
-        entry: ruff check
+        entry: uv run --locked --project sentry_streams ruff check
         files: ^sentry_streams(_k8s)?/
         types_or: [python, pyi]
         language: system
       - id: ty-sentry-streams
         name: ty (sentry_streams)
-        entry: ty check --project sentry_streams --python sentry_streams/.venv
+        entry: uv run --locked --project sentry_streams ty check --project sentry_streams --python sentry_streams/.venv
         files: ^sentry_streams/.*\.pyi?$
         pass_filenames: false
         language: system
       - id: ty-sentry-streams-k8s
         name: ty (sentry_streams_k8s)
-        entry: ty check --project sentry_streams_k8s --python sentry_streams_k8s/.venv
+        entry: uv run --locked --project sentry_streams_k8s ty check --project sentry_streams_k8s --python sentry_streams_k8s/.venv
         files: ^sentry_streams_k8s/.*\.pyi?$
         pass_filenames: false
         language: system
