@@ -114,7 +114,8 @@ def test_batch_size_bytes_rejected_on_python_adapter(
     pipeline = (
         streaming_source("myinput", stream_name="ingest-metrics")
         .apply(Batch("mybatch", batch_size=2, batch_size_bytes=1024))
-        .apply(BatchParser[IngestMetric]("batch_parser"))  # type: ignore[arg-type]
+        # Batch declares tuple items; the runtime passes payloads.
+        .apply(BatchParser[IngestMetric]("batch_parser"))  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
         .apply(Serializer("serializer"))
         .sink(StreamSink("kafkasink", stream_name="transformed-events"))
     )

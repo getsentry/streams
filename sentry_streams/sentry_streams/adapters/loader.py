@@ -44,7 +44,7 @@ def load_adapter(
     if adapter_type == "dummy":
         from sentry_streams.dummy.dummy_adapter import DummyAdapter
 
-        return DummyAdapter.build(config)
+        return cast(StreamAdapter[Stream, Sink], DummyAdapter.build(config))
     if adapter_type == "arroyo":
         from sentry_streams.adapters.arroyo import ArroyoAdapter
 

@@ -103,9 +103,9 @@ class Pipeline(Generic[TOut]):
         The source of the other pipeline (which must be a Branch) is set to be the child
         of the merge_point step.
         """
-        assert not isinstance(
-            other.root, Source
-        ), "Cannot merge a pipeline into another if it contains a stream source"
+        assert not isinstance(other.root, Source), (
+            "Cannot merge a pipeline into another if it contains a stream source"
+        )
 
         other_pipeline_sources = {
             n for n in other.steps if other.steps[n].name not in other.incoming_edges
@@ -355,14 +355,17 @@ class DevNullSink(Sink[TIn]):
         if loaded_config.get("batch_size") is not None:
             self.batch_size = loaded_config.get("batch_size")
 
-        if loaded_config.get("batch_time_ms") is not None:
-            self.batch_time_ms = float(loaded_config.get("batch_time_ms"))  # type: ignore
+        batch_time_ms = loaded_config.get("batch_time_ms")
+        if batch_time_ms is not None:
+            self.batch_time_ms = float(batch_time_ms)
 
-        if loaded_config.get("average_sleep_time_ms") is not None:
-            self.average_sleep_time_ms = float(loaded_config.get("average_sleep_time_ms"))  # type: ignore
+        average_sleep_time_ms = loaded_config.get("average_sleep_time_ms")
+        if average_sleep_time_ms is not None:
+            self.average_sleep_time_ms = float(average_sleep_time_ms)
 
-        if loaded_config.get("max_sleep_time_ms") is not None:
-            self.max_sleep_time_ms = float(loaded_config.get("max_sleep_time_ms"))  # type: ignore
+        max_sleep_time_ms = loaded_config.get("max_sleep_time_ms")
+        if max_sleep_time_ms is not None:
+            self.max_sleep_time_ms = float(max_sleep_time_ms)
 
 
 @dataclass
@@ -381,7 +384,7 @@ class FunctionTransform(Transform[TIn, TOut], Generic[TIn, TOut]):
         Returns a callable of the transform function defined, or referenced in the
         this class
         """
-        if callable(self.function):
+        if not isinstance(self.function, str):
             return self.function
 
         fn_path = self.function
@@ -472,9 +475,7 @@ class PredicateFilter(Filter[TIn], Generic[TIn]):
     def post_rust_function_validation(self, func: InternalRustFunction[TIn, TOut]) -> None:
         output_type = func.output_type()
         if output_type != "bool":
-            raise TypeError(
-                f"Filter function {func} should return bool, " f"but returns {output_type}"
-            )
+            raise TypeError(f"Filter function {func} should return bool, but returns {output_type}")
 
     @property
     def resolved_function(self) -> Callable[[Message[TIn]], bool]:
@@ -482,7 +483,7 @@ class PredicateFilter(Filter[TIn], Generic[TIn]):
         Returns a callable of the filter function defined, or referenced in the
         this class
         """
-        if callable(self.function):
+        if not isinstance(self.function, str):
             return self.function
 
         fn_path = self.function
@@ -712,7 +713,7 @@ class FlatMap(Transform[TIn, TOut], Generic[TIn, TOut]):
         """
         Returns a callable of the flatmap function defined, or referenced in this class
         """
-        if callable(self.function):
+        if not isinstance(self.function, str):
             return self.function
 
         fn_path = self.function

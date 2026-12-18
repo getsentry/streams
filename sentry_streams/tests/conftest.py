@@ -24,7 +24,7 @@ def rust_test_functions() -> Any:
 
     # Build the extension
     result = subprocess.run(
-        [maturin_path, "develop"], cwd=test_crate_dir, capture_output=True, text=True
+        [maturin_path, "develop"], cwd=test_crate_dir, capture_output=True, text=True, check=False
     )
 
     if result.returncode != 0:
@@ -43,6 +43,7 @@ def rust_test_functions() -> Any:
         subprocess.run(
             ["uv", "pip", "uninstall", "rust-test-functions", "-y"],
             capture_output=True,
+            check=False,
         )
-    except Exception:
+    except OSError:
         pass

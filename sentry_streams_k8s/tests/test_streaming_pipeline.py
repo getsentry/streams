@@ -99,7 +99,8 @@ def consumer_spec(**overrides: Any) -> StreamingPipelineSpec:
         "pipeline_config": pipeline_config(),
     }
     spec.update(overrides)
-    return spec  # type: ignore[return-value]
+    # Overrides are not checked against the spec.
+    return spec  # ty: ignore[invalid-explicit-return]
 
 
 def test_from_crd_spec_defaults_pipeline_name_to_metadata_name() -> None:
@@ -111,8 +112,9 @@ def test_from_crd_spec_defaults_pipeline_name_to_metadata_name() -> None:
 
 
 def test_validate_lists_missing_fields() -> None:
+    incomplete = {"service_name": "svc"}
     with pytest.raises(ValueError) as exc_info:
-        validate({"service_name": "svc"})  # type: ignore[typeddict-item]
+        validate(incomplete)  # ty: ignore[invalid-argument-type]
     for field in REQUIRED_FIELDS:
         if field != "service_name":
             assert field in str(exc_info.value)
