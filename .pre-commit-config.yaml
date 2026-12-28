@@ -7,6 +7,8 @@ repos:
       - id: check-symlinks
       - id: check-xml
       - id: check-yaml
+        # Helm templates are not valid YAML until they are rendered.
+        exclude: ^sentry_streams_k8s/chart/.*/templates/
       - id: end-of-file-fixer
         # Exclude CHANGELOG.md from this hook as Craft generates updates
         # that make pre-commit fail on the release branch.
