@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import Awaitable, Callable
 from datetime import datetime
 from functools import lru_cache
 from types import SimpleNamespace
@@ -12,6 +13,11 @@ import kopf
 import pytest
 from kubernetes import client
 
+from sentry_streams_k8s.k8s_types import (
+    V1ConditionDict,
+    V1ConfigMapDict,
+    V1DeploymentDict,
+)
 from sentry_streams_k8s.operator import operator as operator_module
 from sentry_streams_k8s.operator.constants import (
     HEALTH_SCAN_INTERVAL_SECONDS,
@@ -40,9 +46,14 @@ from sentry_streams_k8s.operator.reconcile import (
 
 WORKLOAD_NAMESPACE = "test-streaming-pipelines"
 
+# kopf types decorated handlers as its handler protocol. The functions are unchanged.
+_cleanup = cast(Callable[..., Awaitable[None]], cleanup)
+_reconcile_pipeline_daemon = cast(Callable[..., Awaitable[None]], reconcile_pipeline_daemon)
+_request_pipeline_reconcile = cast(Callable[..., Awaitable[None]], request_pipeline_reconcile)
+
 
 def test_prepare_manifest_routes_workload_and_records_source_cr() -> None:
-    manifest = {
+    manifest: V1DeploymentDict = {
         "apiVersion": "apps/v1",
         "kind": "Deployment",
         "metadata": {
@@ -76,7 +87,7 @@ def test_prepare_manifest_routes_workload_and_records_source_cr() -> None:
     }
 
 
-def _configmap_manifest() -> dict[str, Any]:
+def _configmap_manifest() -> V1ConfigMapDict:
     return {
         "apiVersion": "v1",
         "kind": "ConfigMap",
@@ -84,7 +95,7 @@ def _configmap_manifest() -> dict[str, Any]:
     }
 
 
-def _deployment_manifest() -> dict[str, Any]:
+def _deployment_manifest() -> V1DeploymentDict:
     return {
         "apiVersion": "apps/v1",
         "kind": "Deployment",
@@ -186,11 +197,12 @@ def _api_client() -> client.ApiClient:
     return client.ApiClient()
 
 
-def _undated(conditions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _undated(conditions: list[V1ConditionDict]) -> list[dict[str, object]]:
     undated = []
     for condition in conditions:
-        remainder = dict(condition)
-        assert datetime.fromisoformat(remainder.pop("lastTransitionTime")).tzinfo is not None
+        assert datetime.fromisoformat(condition["lastTransitionTime"]).tzinfo is not None
+        remainder: dict[str, object] = dict(condition)
+        del remainder["lastTransitionTime"]
         undated.append(remainder)
     return undated
 
@@ -264,7 +276,7 @@ def test_reconcile_applies_deployments_and_reports_status_through_a_plain_dict(
         "consumer",
         "consumer-canary",
     ]
-    conditions = cast(list[dict[str, Any]], status.pop("conditions"))
+    conditions = status.pop("conditions")
     assert _undated(conditions) == [
         {"type": "Rendered", "status": "True", "reason": "Rendered", "message": ""},
         {"type": "Applied", "status": "True", "reason": "Applied", "message": ""},
@@ -300,7 +312,7 @@ def test_reconcile_records_render_failure_in_the_status_dict(
             status=status,
         )
 
-    assert _undated(cast(list[dict[str, Any]], status["conditions"])) == [
+    assert _undated(status["conditions"]) == [
         {"type": "Rendered", "status": "False", "reason": "ValueError", "message": "bad spec"}
     ]
 
@@ -309,7 +321,7 @@ def test_unchanged_conditions_keep_their_transition_timestamp(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _stub_render(monkeypatch)
-    published = [
+    published: list[V1ConditionDict] = [
         {
             "type": "Rendered",
             "status": "True",
@@ -331,7 +343,7 @@ def test_unchanged_conditions_keep_their_transition_timestamp(
         previous_conditions=published,
     )
 
-    conditions = cast(list[dict[str, Any]], status["conditions"])
+    conditions = status["conditions"]
     # Rendered was already True, so its timestamp is carried over untouched;
     # Applied was not published before, so it is stamped now:
     assert conditions[0]["lastTransitionTime"] == "2020-01-01T00:00:00+00:00"
@@ -341,7 +353,7 @@ def test_unchanged_conditions_keep_their_transition_timestamp(
 
 def test_a_flipped_condition_is_restamped(monkeypatch: pytest.MonkeyPatch) -> None:
     _stub_render(monkeypatch)
-    published = [
+    published: list[V1ConditionDict] = [
         {
             "type": "Rendered",
             "status": "False",
@@ -363,7 +375,7 @@ def test_a_flipped_condition_is_restamped(monkeypatch: pytest.MonkeyPatch) -> No
         previous_conditions=published,
     )
 
-    conditions = cast(list[dict[str, Any]], status["conditions"])
+    conditions = status["conditions"]
     assert conditions[0] == {
         "type": "Rendered",
         "status": "True",
@@ -438,7 +450,13 @@ def test_reconcile_once_reports_a_permanent_error_without_scheduling_a_retry(
 
     def fail(*, status: PipelineStatusPatch, **_: Any) -> None:
         status["conditions"] = [
-            {"type": "Rendered", "status": "False", "reason": "ValueError", "message": "bad spec"}
+            {
+                "type": "Rendered",
+                "status": "False",
+                "reason": "ValueError",
+                "message": "bad spec",
+                "lastTransitionTime": "2020-01-01T00:00:00+00:00",
+            }
         ]
         raise kopf.PermanentError("failed to render")
 
@@ -478,9 +496,9 @@ def test_request_pipeline_reconcile_wakes_a_registered_daemon() -> None:
 
     async def scenario() -> tuple[bool, bool]:
         event = scheduler.register("uid")
-        await request_pipeline_reconcile(uid="unknown-uid", memo=memo, logger=MagicMock())
+        await _request_pipeline_reconcile(uid="unknown-uid", memo=memo, logger=MagicMock())
         unknown_woke = event.is_set()
-        await request_pipeline_reconcile(uid="uid", memo=memo, logger=MagicMock())
+        await _request_pipeline_reconcile(uid="uid", memo=memo, logger=MagicMock())
         return unknown_woke, event.is_set()
 
     assert asyncio.run(scenario()) == (False, True)
@@ -507,7 +525,7 @@ def _run_daemon(
     monkeypatch.setattr(operator_module, "_reconcile_once", reconcile_once)
     asyncio.run(
         asyncio.wait_for(
-            reconcile_pipeline_daemon(
+            _reconcile_pipeline_daemon(
                 stopped=_stopped(stopped),
                 spec=cast(kopf.Spec, _pipeline_spec()),
                 body=kopf.Body({}),
@@ -535,7 +553,7 @@ def test_daemon_coalesces_wake_up_requests_into_one_extra_pass(
         if len(passes) == 1:
             # Three updates land while the first pass is still running:
             for _unused in range(3):
-                await request_pipeline_reconcile(uid="uid", memo=memo, logger=MagicMock())
+                await _request_pipeline_reconcile(uid="uid", memo=memo, logger=MagicMock())
         else:
             stopped.set()
         # None: only an explicit wake-up can drive the next pass.
@@ -576,7 +594,7 @@ def test_cleanup_prunes_every_resource_and_forgets_the_pipeline(
 
     async def scenario() -> None:
         scheduler.register("uid")
-        await cleanup(uid="uid", memo=memo, logger=MagicMock())
+        await _cleanup(uid="uid", memo=memo, logger=MagicMock())
 
     asyncio.run(scenario())
 

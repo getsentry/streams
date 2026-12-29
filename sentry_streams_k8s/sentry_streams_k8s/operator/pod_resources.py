@@ -65,7 +65,8 @@ def delete_pod(core: client.CoreV1Api, name: str, namespace: str, force: bool = 
 
 def pod_name(pod: V1Pod) -> str:
     metadata = pod.metadata
-    return metadata.name if metadata and metadata.name else ""
+    name = metadata.name if metadata else None
+    return name if isinstance(name, str) else ""
 
 
 def consumer_pod_name(base_name: str, ordinal: int, generation: int) -> str:
@@ -96,7 +97,8 @@ def pod_generation(pod: V1Pod) -> int:
 
 def pod_workload_set(pod: V1Pod) -> str | None:
     metadata = pod.metadata
-    return (metadata.labels or {}).get(WORKLOAD_SET_LABEL) if metadata else None
+    label = (metadata.labels or {}).get(WORKLOAD_SET_LABEL) if metadata else None
+    return label if isinstance(label, str) else None
 
 
 def pod_keep_key(pod: V1Pod, health: PodHealth) -> tuple[bool, int, str]:

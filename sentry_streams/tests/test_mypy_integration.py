@@ -48,6 +48,7 @@ def create_correct_pipeline():
         ],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     assert result.returncode == 0
@@ -94,6 +95,7 @@ def create_wrong_pipeline():
         ],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     # Should detect type mismatch
@@ -143,6 +145,7 @@ def create_correct_pipeline():
         ],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     assert result.returncode == 0
@@ -183,6 +186,7 @@ def create_wrong_pipeline():
         ],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     # Should detect type mismatch

@@ -44,9 +44,9 @@ def pod_is_ready(pod: V1Pod) -> bool:
     if status is None:
         return False
     conditions = status.conditions or []
-    return status.phase == "Running" and any(
-        condition.type == "Ready" and condition.status == "True" for condition in conditions
-    )
+    if status.phase != "Running":
+        return False
+    return any(condition.type == "Ready" and condition.status == "True" for condition in conditions)
 
 
 def pod_spec_changed(current: V1Pod, desired: V1PodDict) -> bool:
@@ -54,7 +54,7 @@ def pod_spec_changed(current: V1Pod, desired: V1PodDict) -> bool:
     current_hash = ((metadata.annotations or {}) if metadata else {}).get(SPEC_HASH_ANNOTATION)
     desired_annotations = desired["metadata"].get("annotations") or {}
     desired_hash = desired_annotations.get(SPEC_HASH_ANNOTATION)
-    return desired_hash is not None and current_hash != desired_hash
+    return desired_hash is not None and desired_hash != current_hash
 
 
 def _pod_unschedulable(conditions: list[V1PodCondition] | None) -> bool:
@@ -68,7 +68,8 @@ def _pod_unschedulable(conditions: list[V1PodCondition] | None) -> bool:
 
 def _container_waiting_reason(status: V1ContainerStatus) -> str | None:
     waiting = status.state.waiting if status.state else None
-    return waiting.reason if waiting else None
+    reason = waiting.reason if waiting else None
+    return reason if isinstance(reason, str) else None
 
 
 def _first_waiting_reason(

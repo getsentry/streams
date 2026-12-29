@@ -51,7 +51,7 @@ If working directly in the package directory without using the root Makefile:
 
 ```bash
 cd sentry_streams
-uv sync
+uv sync --locked
 ```
 
 This creates `.venv/` and installs all dependencies including development tools.
@@ -62,13 +62,13 @@ When not using the root Makefile:
 
 ```bash
 # Python tests
-.venv/bin/pytest -vv tests/
+uv run --locked pytest -vv tests/
 
 # Integration tests
-.venv/bin/pytest -vv integration_tests/
+uv run --locked pytest -vv integration_tests/
 
 # Specific test
-.venv/bin/pytest -vv tests/test_pipeline.py::test_specific_function
+uv run --locked pytest -vv tests/test_pipeline.py::test_specific_function
 
 # Rust tests
 source .venv/bin/activate
@@ -78,41 +78,29 @@ cargo test
 
 ### Type Checking from Package Directory
 
-Manual type checking requires building Rust modules first:
+ty and mypy read the `.pyi` stubs of the Rust example and test modules, so they need no
+`maturin develop` first:
 
 ```bash
-# Build Rust test modules first (required for complete type checking)
-cd sentry_streams/examples/rust_simple_map_filter/rust_transforms/
-source ../../../../.venv/bin/activate
-maturin develop
-cd -
-
-cd tests/rust_test_functions/
-source ../../.venv/bin/activate
-maturin develop
-cd -
-
-# Run mypy
-.venv/bin/mypy --config-file mypy.ini --strict sentry_streams/
+uv run --locked ty check
+uv run --locked mypy --config-file mypy.ini --strict .
 ```
 
-**Note:** Using `make typecheck` from the repository root is recommended as it handles all build steps automatically.
+**Note:** `make typecheck` from the repository root runs the same checks for both packages and also builds the Rust example and test modules.
 
 ### Type Checking Configuration
 
-Type checking is configured in `mypy.ini`:
-- Python version: 3.11
-- Strict mode enabled
-- Missing imports are flagged as errors
-- Untyped imports are allowed for Rust modules (`rust_streams.*`)
+ty and Ruff are configured in `pyproject.toml` (`[tool.ty]`, `[tool.ruff]`), and mypy in
+`mypy.ini`:
+- Python version: 3.11, the lowest version the package supports
+- Unsound `Any` flows, unused or blanket ignore comments, and disjoint casts are errors
 
 ### Building from Package Directory
 
 Manual wheel building:
 
 ```bash
-uv pip install wheel build
-.venv/bin/python -m build --wheel
+uv build --wheel
 ```
 
 Wheels are created in `dist/`. **Recommended:** Use `make build-streams` from repository root.
@@ -120,8 +108,8 @@ Wheels are created in `dist/`. **Recommended:** Use `make build-streams` from re
 ### Building Documentation from Package Directory
 
 ```bash
-uv sync --group docs
-.venv/bin/sphinx-build -b html docs/source/ docs/build/
+uv sync --locked --group docs
+uv run --locked --group docs sphinx-build -b html docs/source/ docs/build/
 ```
 
 Documentation is built in `docs/build/`. **Recommended:** Use `make docs` from repository root.
@@ -134,15 +122,15 @@ When making changes to Rust code:
 
 ```bash
 # Rebuild the Rust module
-source .venv/bin/activate
-source ../scripts/rust-envvars
-maturin develop
+uv run --locked maturin develop
 
 # Run Rust tests
+source .venv/bin/activate
+source ../scripts/rust-envvars
 cargo test
 
 # Run Python tests that use Rust components
-pytest -vv tests/
+uv run --locked pytest -vv tests/
 ```
 
 ### Cleaning Build Artifacts

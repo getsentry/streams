@@ -260,13 +260,9 @@ class ReduceStep(ArroyoStep):
         # in a Message (a StreamsMessage) to prepare it for the next step. The next step
         # expects a Message (a StreamsMessage).
 
-        windowed_reduce: ProcessingStrategy[Union[FilteredPayload, Any]] = (
-            build_arroyo_windowed_reduce(
-                self.pipeline_step.windowing,
-                self.pipeline_step.aggregate_fn,
-                msg_wrapper,
-                self.route,
-            )
+        return build_arroyo_windowed_reduce(
+            self.pipeline_step.windowing,
+            self.pipeline_step.aggregate_fn,
+            msg_wrapper,
+            self.route,
         )
-
-        return windowed_reduce

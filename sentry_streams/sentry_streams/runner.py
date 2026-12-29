@@ -55,7 +55,7 @@ def iterate_edges(
             for output in output_steps:
                 next_step: WithInput[Any] = cast(WithInput[Any], p_graph.steps[output])
                 # TODO: Make the typing align with the streams being iterated through. Reconsider algorithm as needed.
-                next_step_stream = translator.translate_step(next_step, input_stream)  # type: ignore
+                next_step_stream = translator.translate_step(next_step, input_stream)  # type: ignore[arg-type]
                 for branch_name in next_step_stream:
                     step_streams[branch_name] = next_step_stream[branch_name]
 

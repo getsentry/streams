@@ -10,6 +10,7 @@ from typing import (
     MutableMapping,
     Optional,
     Sequence,
+    TypeVar,
 )
 
 import polars as pl
@@ -38,8 +39,8 @@ def _get_codec_from_msg(msg: Message[Any]) -> Codec[Any]:
 
     try:
         codec = CODECS.get(stream_schema, get_codec(stream_schema))
-    except Exception:
-        raise ValueError(f"Kafka topic {stream_schema} has no associated schema")
+    except Exception as e:
+        raise ValueError(f"Kafka topic {stream_schema} has no associated schema") from e
     return codec
 
 
@@ -97,8 +98,11 @@ def resolve_polars_schema(schema_fields: Mapping[str, DataType]) -> PolarsSchema
     return polars_schema
 
 
+TRows = TypeVar("TRows", bound=Iterable[object])
+
+
 def serialize_to_parquet(
-    msg: Message[Iterable[Any]],
+    msg: Message[TRows],
     polars_schema: PolarsSchema,
     compression: ParquetCompression,
 ) -> bytes:

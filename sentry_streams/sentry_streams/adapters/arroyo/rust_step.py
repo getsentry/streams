@@ -153,7 +153,7 @@ class SingleMessageOperatorDelegate(
         """
         raise NotImplementedError
 
-    def __prepare_output(self) -> Iterable[Tuple[RustMessage, Committable]]:
+    def __prepare_output(self) -> list[Tuple[RustMessage, Committable]]:
         if self.__message is None:
             return []
         assert self.__committable is not None
@@ -300,7 +300,6 @@ class ArroyoStrategyDelegate(RustOperatorDelegate, Generic[TStrategyIn, TStrateg
         """
         try:
             for partition, offset in watermark.committable.items():
-
                 if self.__globbed_committable[partition] < offset:
                     return False
         except KeyError:

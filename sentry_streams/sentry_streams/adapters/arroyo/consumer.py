@@ -92,7 +92,7 @@ class ArroyoStreamingFactory(ProcessingStrategyFactory[Any]):
     def create_with_partitions(
         self,
         commit: Commit,
-        _: Mapping[Partition, int],
+        partitions: Mapping[Partition, int],
     ) -> ProcessingStrategy[Any]:
 
         return self.consumer.build_strategy(commit)

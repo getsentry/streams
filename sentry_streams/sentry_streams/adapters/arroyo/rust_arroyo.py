@@ -71,11 +71,9 @@ from sentry_streams.rust_streams import (
     PyKafkaConsumerConfig,
     PyKafkaProducerConfig,
     PyMetricConfig,
-)
-from sentry_streams.rust_streams import Route as RustRoute
-from sentry_streams.rust_streams import (
     RuntimeOperator,
 )
+from sentry_streams.rust_streams import Route as RustRoute
 
 logger = logging.getLogger(__name__)
 
@@ -258,7 +256,8 @@ class RustArroyoAdapter(StreamAdapter[Route, Route]):
         self.__sentry_dsn = sentry_sdk_config.get("dsn") if sentry_sdk_config else None
 
     @classmethod
-    def build(  # type: ignore[override]
+    # Needs MetricsConfig; loader.py calls it directly.
+    def build(  # type: ignore[override]  # ty: ignore[incompatible-method-override]
         cls,
         config: PipelineConfig,
         metrics_config: MetricsConfig,
@@ -390,9 +389,9 @@ class RustArroyoAdapter(StreamAdapter[Route, Route]):
         """
         Builds a map operator for the platform the adapter supports.
         """
-        assert (
-            stream.source in self.__consumers
-        ), f"Stream starting at source {stream.source} not found when adding a map"
+        assert stream.source in self.__consumers, (
+            f"Stream starting at source {stream.source} not found when adding a map"
+        )
 
         step_config: Mapping[str, Any] = self.steps_config.get(step.name, {})
         parallelism_config = step_config.get("parallelism")
@@ -448,9 +447,9 @@ class RustArroyoAdapter(StreamAdapter[Route, Route]):
         Builds a filter operator for the platform the adapter supports.
         """
         self.__close_chain(stream)
-        assert (
-            stream.source in self.__consumers
-        ), f"Stream starting at source {stream.source} not found when adding a map"
+        assert stream.source in self.__consumers, (
+            f"Stream starting at source {stream.source} not found when adding a map"
+        )
 
         # Apply config overrides and validate
         step_config: Mapping[str, Any] = self.steps_config.get(step.name, {})

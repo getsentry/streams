@@ -97,7 +97,7 @@ Notes that save time:
 ## 3. Wire the translator
 
 Add the `StepType` member, then a branch in `RuntimeTranslator.translate_step`. The dispatch
-ends in `assert_never(step_type)`, so mypy fails until you do — that is the intended
+ends in `assert_never(step_type)`, so `make typecheck` fails until you do — that is the intended
 enforcement, not an obstacle to work around.
 
 ## 4. Implement it in every adapter

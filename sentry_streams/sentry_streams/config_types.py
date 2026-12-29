@@ -20,14 +20,14 @@ class DlqConfig(TypedDict, total=False):
     override_params: Mapping[str, str]
 
 
-class KafkaConsumerConfig(TypedDict, StepConfig):
+class KafkaConsumerConfig(StepConfig):
     bootstrap_servers: Sequence[str]
     auto_offset_reset: str
     consumer_group: NotRequired[str]
     override_params: NotRequired[Mapping[str, str]]
 
 
-class KafkaProducerConfig(TypedDict, StepConfig):
+class KafkaProducerConfig(StepConfig):
     bootstrap_servers: Sequence[str]
     override_params: NotRequired[Mapping[str, str]]
 

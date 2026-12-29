@@ -5,6 +5,13 @@ from sentry_streams.pipeline.function_template import Accumulator, GroupBy
 from sentry_streams.pipeline.message import Message
 
 
+def _parse_word(value: str | bytes) -> str:
+    word = json.loads(value).get("word", "null_word")
+    if not isinstance(word, str):
+        raise TypeError(f"word must be a string, got {type(word).__name__}")
+    return word
+
+
 class EventsPipelineMapFunction:
     """
     Sample user-defined functions to
@@ -16,17 +23,11 @@ class EventsPipelineMapFunction:
 
     @staticmethod
     def dumb_map(value: str) -> str:
-        d = json.loads(value)
-        word: str = d.get("word", "null_word")
-
-        return "hello." + word
+        return "hello." + _parse_word(value)
 
     @staticmethod
     def simple_map(value: str) -> tuple[str, int]:
-        d = json.loads(value)
-        word: str = d.get("word", "null_word")
-
-        return (word, 1)
+        return (_parse_word(value), 1)
 
     @staticmethod
     def str_convert(value: tuple[str, int]) -> str:
@@ -41,17 +42,8 @@ class EventsPipelineFilterFunctions:
         d = json.loads(value)
         return True if "name" in d else False
 
-    @staticmethod
-    def wrong_type_filter(value: str) -> str:  # type: ignore[empty-body]
-        # TODO: move test functions into the tests/ folder somehow
-        """
-        Filter function with wrong return type, used in tests
-        """
-        pass
-
 
 class GroupByWord(GroupBy):
-
     def get_group_by_key(self, payload: tuple[str, int]) -> str:
         return payload[0]
 
@@ -62,14 +54,10 @@ def simple_filter(value: Message[bytes]) -> bool:
 
 
 def simple_map(value: Message[bytes]) -> tuple[str, int]:
-    d = json.loads(value.payload)
-    word: str = d.get("word", "null_word")
-
-    return (word, 1)
+    return (_parse_word(value.payload), 1)
 
 
 class WordCounter(Accumulator[Message[tuple[str, int]], str]):
-
     def __init__(self) -> None:
         self.tup = ("", 0)
 

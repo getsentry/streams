@@ -201,7 +201,7 @@ def test_merge_branches() -> None:
 def test_multi_broadcast() -> None:
     pipeline1: Pipeline[bytes] = streaming_source(name="source", stream_name="logical-events")
 
-    pipeline2: Pipeline[bytes] = branch(name="pipeline2_start")
+    pipeline2 = Pipeline(Branch[bytes]("pipeline2_start"))
     branch1: Pipeline[bytes] = Pipeline(Branch[bytes]("branch1")).apply(
         Map[bytes, bytes](name="map1", function=lambda msg: b"test1")
     )

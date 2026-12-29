@@ -12,5 +12,3 @@ releaseBranchPrefix: release-sentry-streams-k8s
 targets:
   - name: github
   - name: pypi
-  - name: sentry-pypi
-    internalPypiRepo: getsentry/pypi

@@ -8,7 +8,6 @@ FLUSH_TIME = 10
 
 
 class PipelineStats:
-
     def __init__(self, metrics: Metrics) -> None:
         self._metrics = metrics
 

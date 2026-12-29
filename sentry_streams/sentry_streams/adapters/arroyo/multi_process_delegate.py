@@ -8,9 +8,8 @@ from arroyo.processing.strategies.run_task_with_multiprocessing import (
     MultiprocessingPool,
     RunTaskWithMultiprocessing,
 )
-from arroyo.types import FilteredPayload
+from arroyo.types import FilteredPayload, Partition, Topic, Value
 from arroyo.types import Message as ArroyoMessage
-from arroyo.types import Partition, Topic, Value
 
 from sentry_streams.adapters.arroyo.rust_step import (
     ArroyoStrategyDelegate,
@@ -64,7 +63,7 @@ def mapped_msg_to_rust(
 
 def rust_to_arroyo_msg(
     message: RustMessage, committable: Committable
-) -> ArroyoMessage[Message[TMapIn]]:
+) -> ArroyoMessage[Message[Any]]:
     """
     Prepares messages for the RunTaskInMultiprocessing strategy.
     The input is a `Message` provided by the rust runtime.
@@ -148,5 +147,6 @@ class MultiprocessDelegateFactory(RustOperatorFactory, Generic[TMapIn, TMapOut])
             prefetch_batches=self.__prefetch_batches,
         )
 
-        ret = ArroyoStrategyDelegate(processor, rust_to_arroyo_msg, retriever)
-        return ret
+        return ArroyoStrategyDelegate[
+            FilteredPayload | Message[TMapIn], FilteredPayload | Message[TMapOut]
+        ](processor, rust_to_arroyo_msg, retriever)

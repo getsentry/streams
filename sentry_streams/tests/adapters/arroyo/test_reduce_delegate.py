@@ -9,9 +9,8 @@ from typing import (
 )
 
 from arroyo.processing.strategies.abstract import ProcessingStrategy
-from arroyo.types import FilteredPayload
+from arroyo.types import FilteredPayload, Partition, Topic, Value
 from arroyo.types import Message as ArroyoMessage
-from arroyo.types import Partition, Topic, Value
 
 from sentry_streams.adapters.arroyo.reduce_delegate import (
     ReduceDelegateFactory,

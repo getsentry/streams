@@ -6,6 +6,7 @@ from typing import (
     Any,
     Callable,
     Generic,
+    Mapping,
     MutableMapping,
     Optional,
     Self,
@@ -76,7 +77,6 @@ class ArroyoAccumulator:
 
 
 class MetricsReportingAccumulator(Accumulator[PipelineMessage[InputType], OutputType]):
-
     def __init__(
         self, acc: Callable[[], Accumulator[PipelineMessage[InputType], OutputType]], name: str
     ) -> None:
@@ -107,7 +107,6 @@ class MetricsReportingAccumulator(Accumulator[PipelineMessage[InputType], Output
 
 
 class MetricsReportingReduce(PipelineReduce[MeasurementUnit, InputType, OutputType]):
-
     def __init__(
         self, reduce: PipelineReduce[MeasurementUnit, InputType, OutputType], name: str
     ) -> None:
@@ -141,10 +140,10 @@ class KafkaAccumulator:
         self.offsets: MutableMapping[Partition, int] = {}
         self.timestamp = time.time()
 
-    def add(self, value: Any) -> Self:
+    def add(self, value: BaseValue[Any]) -> Self:
 
         payload = value.payload.payload
-        offsets: MutableMapping[Partition, int] = value.committable
+        offsets: Mapping[Partition, int] = value.committable
         self.acc.add(payload)
 
         for partition in offsets:
@@ -302,14 +301,13 @@ class TimeWindowedReduce(
 def build_arroyo_windowed_reduce(
     streams_window: Window[MeasurementUnit],
     accumulator: Callable[[], Accumulator[Any, Any]],
-    msg_wrapper: ProcessingStrategy[Union[FilteredPayload, TPayload]],
+    msg_wrapper: ProcessingStrategy[Union[FilteredPayload, TResult]],
     route: Route,
-) -> ProcessingStrategy[Union[FilteredPayload, TPayload]]:
+) -> ProcessingStrategy[Union[FilteredPayload, RoutedValue]]:
     match streams_window:
         case SlidingWindow(window_size, window_slide):
             match (window_size, window_slide):
                 case (timedelta(), timedelta()):
-
                     size = window_size.total_seconds()
                     slide = window_slide.total_seconds()
 
@@ -319,7 +317,7 @@ def build_arroyo_windowed_reduce(
                             f"Window slide {slide} cannot be 0 or larger than window size {size}"
                         )
 
-                    if not (size).is_integer() or not (slide).is_integer():
+                    if not float(size).is_integer() or not float(slide).is_integer():
                         raise ValueError(
                             "Currently only second precision is supported for window size and window slide"
                         )
@@ -351,8 +349,8 @@ def build_arroyo_windowed_reduce(
                     max_batch_time,
                     cast(
                         Callable[
-                            [FilteredPayload | TPayload, BaseValue[TPayload]],
-                            FilteredPayload | TPayload,
+                            [FilteredPayload | TResult, BaseValue[RoutedValue]],
+                            FilteredPayload | TResult,
                         ],
                         arroyo_acc.accumulator,
                     ),

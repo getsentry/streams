@@ -28,15 +28,15 @@ class OutcomesBuffer(KVAccumulator[Message[Outcome]]):
         else:
             self.map = {}
 
-    def add(self, message: Message[Outcome]) -> Self:
-        value = message.payload
+    def add(self, value: Message[Outcome]) -> Self:
+        outcome = value.payload
         outcome_type = ""
 
-        if "reason" in value:
-            outcome_type += value["reason"] or ""
+        if "reason" in outcome:
+            outcome_type += outcome["reason"] or ""
 
-        if "category" in value:
-            outcome_type += str(value["category"])
+        if "category" in outcome:
+            outcome_type += str(outcome["category"])
 
         if outcome_type in self.map:
             self.map[outcome_type] += 1

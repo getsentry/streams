@@ -80,7 +80,6 @@ def transformed_metric() -> IngestMetric:
 
 
 class TestTransformerBatch(Accumulator[Message[IngestMetric], MutableSequence[IngestMetric]]):
-
     def __init__(self) -> None:
         self.batch: MutableSequence[IngestMetric] = []
 
@@ -136,7 +135,7 @@ def reduce_pipeline(transformer: Callable[[], TestTransformerBatch]) -> Pipeline
 
 
 @pytest.fixture
-def router_pipeline() -> Pipeline[bytes]:
+def router_pipeline() -> Pipeline[IngestMetric]:
     branch_1 = (
         branch("set_branch")
         .apply(Serializer("serializer"))
@@ -157,18 +156,19 @@ def router_pipeline() -> Pipeline[bytes]:
         .route(
             "router",
             routing_function=lambda msg: "set" if msg.payload["type"] == "s" else "not_set",
-            routing_table={
+            # Branch pipelines are typed by their output, not the router input.
+            routing_table={  # ty: ignore[invalid-argument-type]
                 "set": branch_1,  # type: ignore[dict-item]
                 "not_set": branch_2,  # type: ignore[dict-item]
             },
         )
     )
 
-    return pipeline  # type: ignore[return-value]
+    return pipeline
 
 
 @pytest.fixture
-def broadcast_pipeline() -> Pipeline[bytes]:
+def broadcast_pipeline() -> Pipeline[IngestMetric]:
     branch_1 = (
         branch("even_branch")
         .apply(Map("mymap1", basic_map))
@@ -190,11 +190,12 @@ def broadcast_pipeline() -> Pipeline[bytes]:
         .apply(Parser[IngestMetric]("decoder"))
         .broadcast(
             "broadcast",
-            routes=[
+            # Branch pipelines are typed by their output, not the broadcast input.
+            routes=[  # ty: ignore[invalid-argument-type]
                 branch_1,  # type: ignore[list-item]
                 branch_2,  # type: ignore[list-item]
             ],
         )
     )
 
-    return pipeline  # type: ignore[return-value]
+    return pipeline
