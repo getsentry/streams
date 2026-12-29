@@ -58,5 +58,4 @@ htmlcov/
 
 # Project-specific (not needed in the image)
 tests/
-uv.lock
 .mypy_cache/
