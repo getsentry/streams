@@ -94,7 +94,7 @@ Runs `ruff format --check` and `ruff check` on both packages. Ruff formats the c
 imports (rule `I`); there is no black or isort.
 
 ty and Ruff are configured in each package's `pyproject.toml`, and mypy in each package's
-`mypy.ini`. They target Python 3.11, the lowest version the published packages support.
+`mypy.ini`. They target Python 3.13, the lowest version the published packages support.
 
 ### Building and Documentation
 
@@ -115,7 +115,7 @@ Builds the Sphinx documentation for the streaming platform.
 
 ## Development Prerequisites
 
-- **Python 3.13** for development (the published packages support Python 3.11+)
+- **Python 3.13** or later
 - **Rust toolchain** (for `sentry_streams` development)
 - **uv** package manager (automatically installed by `make install-dev`)
 - **direnv** (recommended for automatic environment setup)

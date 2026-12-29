@@ -92,7 +92,7 @@ uv run --locked mypy --config-file mypy.ini --strict .
 
 ty and Ruff are configured in `pyproject.toml` (`[tool.ty]`, `[tool.ruff]`), and mypy in
 `mypy.ini`:
-- Python version: 3.11, the lowest version the package supports
+- Python version: 3.13, the lowest version the package supports
 - Unsound `Any` flows, unused or blanket ignore comments, and disjoint casts are errors
 
 ### Building from Package Directory
@@ -148,7 +148,7 @@ cargo clean
 ### Build System
 
 - **Build backend:** `maturin>=1.5.1` - Handles both Python and Rust compilation
-- **Python requirement:** `>=3.11`
+- **Python requirement:** `>=3.13`
 - **Key runtime deps:** `sentry-arroyo`, `pyyaml`, `jsonschema`, `sentry-kafka-schemas`, `polars`, `click`, `datadog`
 
 ## Important Package-Specific Notes

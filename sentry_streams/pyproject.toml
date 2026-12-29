@@ -8,10 +8,8 @@ version = "0.0.70"
 description = "The python Sentry Streaming API"
 readme = "README.md"
 
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 classifiers = [
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
 ]
@@ -60,7 +58,7 @@ addopts = "-ra -q"
 testpaths  = ["tests"]
 
 [tool.ty.environment]
-python-version = "3.11"
+python-version = "3.13"
 extra-paths = [
     "sentry_streams/examples/rust_simple_map_filter/rust_transforms",
     "tests/rust_test_functions",
@@ -89,7 +87,7 @@ error-on-warning = true
 output-format = "concise"
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py313"
 line-length = 100
 preview = false
 fix = false
