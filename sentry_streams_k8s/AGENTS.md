@@ -69,7 +69,7 @@ uv run --locked mypy --config-file mypy.ini --strict sentry_streams_k8s/
 
 ty and Ruff are configured in `pyproject.toml` (`[tool.ty]`, `[tool.ruff]`), and mypy in
 `mypy.ini`:
-- Python version: 3.11, the lowest version the package supports
+- Python version: 3.13, the lowest version the package supports
 - Unsound `Any` flows, unused or blanket ignore comments, and disjoint casts are errors
 
 ### Building from Package Directory
